@@ -2,13 +2,15 @@ name: Build Android APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
-  build-android:
-    runs-on: ubuntu-22.04
+  build:
+    runs-on: ubuntu-latest
+
     steps:
+      # 1. 使用支持 Node 24 的最新官方 Action
       - name: Checkout code
         uses: actions/checkout@v4
 
@@ -17,43 +19,28 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Set up Java JDK 17
+      - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install system dependencies
+      # 2. 直接用 Shell 安装系统依赖与 Buildozer（不受 Node 版本影响）
+      - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y \
-            git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config \
-            zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake \
-            libffi-dev libssl-dev libltdl-dev automake autopoint gettext lld
+          sudo apt-get install -y git zip unzip openjdk-17-jdk autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 cmake libffi-dev libssl-dev
+          pip install --upgrade pip
+          pip install buildozer cython==0.29.36 virtualenv
 
-      - name: Install Buildozer and Cython
-        run: |
-          pip install --upgrade pip setuptools wheel
-          pip install buildozer cython==3.0.11
-
-      - name: Cache Buildozer global directory
-        uses: actions/cache@v4
-        with:
-          path: ~/.buildozer
-          key: buildozer-global-ndk25b-${{ hashFiles('buildozer.spec') }}
-
-      - name: Ensure Chinese font exists
-        run: |
-          if [ ! -f font.ttf ]; then
-            curl -L -o font.ttf "https://github.com/googlefonts/noto-cjk/raw/main/Sans/OTF/SimplifiedChinese/NotoSansCJKsc-Regular.otf"
-          fi
-
-      - name: Build APK with Buildozer
+      # 3. 执行打包
+      - name: Build with Buildozer
         run: |
           yes | buildozer -v android debug
 
-      - name: Upload APK Artifact
+      # 4. 使用最新版 upload-artifact 上传生成的 APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: RandomSkillDuel-APK
+          name: randomskillduel-apk
           path: bin/*.apk
