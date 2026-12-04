@@ -888,7 +888,6 @@ class DraggableCard(CardBox):
         dy = touch.y - self._start_pos[1]
         if not self._dragging and math.hypot(dx, dy) > dp(10) and self.can_cast and not self.is_mulligan:
             self._dragging = True
-            self.visible = 0.0
             self.opacity = 0.0
             if self.parent and hasattr(self.parent, "relayout_fan"):
                 self.parent.relayout_fan()
