@@ -5,7 +5,7 @@ package.domain = org.duelgame
 source.dir = .
 source.include_exts = py,png,jpg,kv,atlas,ttf,otf,wav,json
 version = 1.0.0
-requirements = python3,kivy==2.3.0
+requirements = python3==3.11.9,kivy==2.3.0
 orientation = landscape
 fullscreen = 1
 android.permissions = INTERNET,ACCESS_NETWORK_STATE
